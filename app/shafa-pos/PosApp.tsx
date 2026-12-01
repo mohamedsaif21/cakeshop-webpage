@@ -1,6 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { fetchMenu } from "@/lib/menu/client";
+import { SEED_MENU } from "@/lib/menu/seed";
+import type { MenuItemRecord } from "@/lib/menu/types";
 import BillingWorkspace from "./BillingWorkspace";
 import s from "./PosApp.module.css";
 import PosViews from "./PosViews";
@@ -118,9 +121,29 @@ export default function PosApp() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [note, setNote] = useState("");
   const [orders, setOrders] = useState<PosOrderRecord[]>([]);
+  const [products, setProducts] = useState<MenuItemRecord[]>(SEED_MENU);
+  const [menuLoading, setMenuLoading] = useState(true);
+  const [menuError, setMenuError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   const searchRef = useRef<HTMLInputElement>(null);
+
+  const loadMenu = useCallback(async () => {
+    setMenuLoading(true);
+    setMenuError(null);
+    try {
+      const items = await fetchMenu();
+      setProducts(items);
+    } catch (error) {
+      setMenuError(error instanceof Error ? error.message : "The menu could not be loaded.");
+    } finally {
+      setMenuLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadMenu();
+  }, [loadMenu]);
 
   useEffect(() => {
     try {
@@ -371,6 +394,7 @@ export default function PosApp() {
 
           {section === "billing" ? (
             <BillingWorkspace
+              products={products}
               search={search}
               tableLabel={tableLabel}
               onTableChange={setTableLabel}
@@ -397,6 +421,11 @@ export default function PosApp() {
             <PosViews
               section={section}
               orders={orders}
+              products={products}
+              menuLoading={menuLoading}
+              menuError={menuError}
+              onReloadMenu={() => void loadMenu()}
+              onProductsChange={setProducts}
               activeTable={tableLabel}
               onSelectTableForBilling={(tbl) => {
                 setTableLabel(tbl);

@@ -5,8 +5,6 @@ import { inr } from "@/lib/invoice/format";
 import s from "./PosApp.module.css";
 import {
   PAYMENT_METHODS,
-  POS_CATEGORIES,
-  POS_PRODUCTS,
   TABLE_OPTIONS,
   type BillLine,
   type PaymentMethod,
@@ -17,6 +15,7 @@ import {
 } from "./posData";
 
 type Props = {
+  products: PosProduct[];
   search: string;
   tableLabel: string;
   onTableChange: (table: string) => void;
@@ -46,6 +45,7 @@ const parseAmount = (v: string) => {
 };
 
 export default function BillingWorkspace({
+  products,
   search,
   tableLabel,
   onTableChange,
@@ -74,15 +74,25 @@ export default function BillingWorkspace({
   const [mobileBillOpen, setMobileBillOpen] = useState(false);
   const [receiptOrder, setReceiptOrder] = useState<PosOrderRecord | null>(null);
 
+  const categories: { id: PosCategory; label: string; count: number }[] = useMemo(
+    () => [
+      { id: "all", label: "All Items", count: products.length },
+      { id: "brownies", label: "Brownies", count: products.filter((p) => p.cat === "brownies").length },
+      { id: "blondies", label: "Blondies", count: products.filter((p) => p.isBlondie).length },
+      { id: "cakes", label: "Cakes", count: products.filter((p) => p.cat === "cakes").length },
+    ],
+    [products]
+  );
+
   const visibleProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return POS_PRODUCTS.filter((p) => {
+    return products.filter((p) => {
       if (cat === "blondies" && !p.isBlondie) return false;
       if ((cat === "brownies" || cat === "cakes") && p.cat !== cat) return false;
       if (q && !`${p.name} ${p.cat}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [cat, search]);
+  }, [cat, search, products]);
 
   const itemCount = lines.reduce((sum, l) => sum + l.qty, 0);
   const subtotal = lines.reduce((sum, l) => sum + l.unitPrice * l.qty, 0);
@@ -113,7 +123,7 @@ export default function BillingWorkspace({
         <div className={s.catalogToolbar}>
           <div className={s.catRow}>
             <div className={s.catTabs} role="tablist" aria-label="Food categories">
-              {POS_CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <button
                   key={c.id}
                   type="button"
@@ -136,7 +146,7 @@ export default function BillingWorkspace({
                   const v = e.target.value as "all" | PosSize;
                   setSizeFilter(v);
                   if (v === "half" || v === "full") {
-                    setCardSizes(Object.fromEntries(POS_PRODUCTS.map((p) => [p.id, v])));
+                    setCardSizes(Object.fromEntries(products.map((p) => [p.id, v])));
                   }
                 }}
                 aria-label="Default portion size"
