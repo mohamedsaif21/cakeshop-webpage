@@ -1,17 +1,18 @@
 "use client";
-import Link from "next/link";
+import type { MenuItemRecord } from "@/lib/menu/types";
 import { inr } from "@/lib/invoice/format";
+import MyMenuManager from "./MyMenuManager";
 import s from "./PosApp.module.css";
-import {
-  POS_PRODUCTS,
-  TABLE_OPTIONS,
-  type PosOrderRecord,
-  type PosSection,
-} from "./posData";
+import { TABLE_OPTIONS, type PosOrderRecord, type PosSection } from "./posData";
 
 type Props = {
   section: Exclude<PosSection, "billing">;
   orders: PosOrderRecord[];
+  products: MenuItemRecord[];
+  menuLoading: boolean;
+  menuError: string | null;
+  onReloadMenu: () => void;
+  onProductsChange: (items: MenuItemRecord[]) => void;
   activeTable: string;
   onSelectTableForBilling: (table: string) => void;
   onResumeDraft: (order: PosOrderRecord) => void;
@@ -21,6 +22,11 @@ type Props = {
 export default function PosViews({
   section,
   orders,
+  products,
+  menuLoading,
+  menuError,
+  onReloadMenu,
+  onProductsChange,
   activeTable,
   onSelectTableForBilling,
   onResumeDraft,
@@ -48,7 +54,7 @@ export default function PosViews({
           </div>
           <div className={s.statCard}>
             <small>Active Menu Items</small>
-            <strong>{POS_PRODUCTS.length}</strong>
+            <strong>{products.filter((product) => product.active).length}</strong>
           </div>
         </div>
         <div className={s.panelCard}>
@@ -66,33 +72,13 @@ export default function PosViews({
 
   if (section === "menu") {
     return (
-      <div className={s.moduleWrap}>
-        <div className={s.panelCard}>
-          <h3>My Menu ({POS_PRODUCTS.length} Treats)</h3>
-          <p className={s.panelSub}>
-            Live items used in Billing POS. Customer digital storefront is available at{" "}
-            <Link href="/shafa-menu" style={{ color: "var(--pos-dark-caramel)", fontWeight: 700 }}>
-              /shafa-menu
-            </Link>
-            .
-          </p>
-          <div className={s.orderList}>
-            {POS_PRODUCTS.map((item) => (
-              <div key={item.id} className={s.orderRow}>
-                <div>
-                  <strong>{item.name}</strong>
-                  <div style={{ fontSize: "0.78rem", color: "var(--pos-choc-muted)" }}>
-                    {item.isBlondie ? "Blondies" : item.cat === "cakes" ? "Cakes" : "Brownies"}
-                  </div>
-                </div>
-                <div style={{ fontWeight: 700 }}>
-                  Half {inr(item.half)} · Full {inr(item.full)}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      <MyMenuManager
+        products={products}
+        onProductsChange={onProductsChange}
+        loading={menuLoading}
+        error={menuError}
+        onReload={onReloadMenu}
+      />
     );
   }
 
