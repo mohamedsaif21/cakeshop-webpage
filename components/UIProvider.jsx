@@ -92,7 +92,7 @@ export default function UIProvider({ children }) {
               <div className="lightbox-actions">
                 <button
                   type="button"
-                  className="btn-order-wa"
+                  className="btn-blob btn-order-wa"
                   onClick={() => orderItem(lightbox.title, "Standard Selection", "Inquire for Portions")}
                 >
                   Order on WhatsApp
@@ -104,7 +104,10 @@ export default function UIProvider({ children }) {
       )}
 
       <div className={`toast-pop ${toast.show ? "show" : ""}`} role="status" aria-live="polite" aria-atomic="true">
-        <i className="fas fa-check-circle" aria-hidden="true"></i>
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="9" fill="#311311" />
+          <path d="M6 10.5 8.8 13 14 7.5" stroke="#F1EA2A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
         <span>{toast.msg}</span>
       </div>
     </UIContext.Provider>
