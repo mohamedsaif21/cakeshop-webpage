@@ -1,65 +1,91 @@
+"use client";
+import { useState } from "react";
 import { img } from "@/lib/data";
-import { CartoonAvatar, PaleYellowRing, StarIcon } from "@/components/Doodles";
 
-const PILLS = [
-  "Eggless",
-  "Nutella",
-  "Oreo",
-  "Blondies",
-  "Dream Cake",
-  "Gift Boxes",
+const SPECIALTIES = [
+  { label: "EGGLESS", href: "#menu", note: "100% Vegetarian" },
+  { label: "NUTELLA", href: "#menu", note: "Molten Swirl" },
+  { label: "OREO", href: "#menu", note: "Bombshell Crunch" },
+  { label: "BLONDIES", href: "#menu", note: "Browned Butter" },
+  { label: "DREAM CAKE", href: "#menu", note: "5-Layer Tin" },
+  { label: "GIFT BOXES", href: "#box-builder", note: "Custom & Sampler" },
 ];
 
 export default function TealBand() {
+  const [selected, setSelected] = useState(0);
+
   return (
     <section className="page-band band-space" aria-label="Bakery highlights">
       <div className="container">
-        <div className="teal-band-card">
-          <img
-            className="teal-corner-cookie"
-            src={img("Bombshell Oreo Brownies.jpeg")}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-          />
+        <div className="dash-band-card">
+          <div className="dash-top-bar">
+            <div className="dash-avatar-sq">
+              <img src={img("Bombshell Oreo Brownies.jpeg")} alt="Freshly baked brownies" loading="lazy" />
+            </div>
 
-          <div className="teal-left">
-            <PaleYellowRing className="teal-ring-doodle" />
-            <h2 className="teal-h2">
-              Zero Preservatives.
-              <br />
-              Pure Butter.
-              <br />
-              100% Freshly Baked.
-            </h2>
+            <div className="dash-monogram" aria-hidden="true">
+              <span>SH</span>
+              <span>AF</span>
+            </div>
 
-            <div className="teal-avatar-row">
-              <CartoonAvatar />
-              <div>
-                <p className="teal-caption">Small-batch brownies &amp; cakes baked strictly to pre-order.</p>
-                <a href="#menu" className="teal-link">
-                  What we are baking?
-                </a>
-              </div>
+            <div className="dash-top-rating">
+              <strong>4.9 ★</strong>
+              <span>500+ LOVERS</span>
             </div>
           </div>
 
-          <div className="teal-divider" aria-hidden="true"></div>
-
-          <div className="teal-right">
-            <div className="teal-stat">
-              <span>4.9</span>
-              <StarIcon size={32} fill="#FFFFFF" stroke="#0A5862" />
-              <span className="teal-stat-sub">500+ Dessert Lovers</span>
-            </div>
-
-            <div className="teal-pills-grid">
-              {PILLS.map((label) => (
-                <a href="#menu" className="teal-pill" key={label}>
-                  {label}
+          <div className="dash-main-grid">
+            <div className="dash-hero-copy">
+              <p className="dash-kicker">THIS IS SHAFA&apos;S DESSERT HOUSE</p>
+              <h2 className="dash-headline">
+                <span className="dash-highlight-wrap">
+                  <span className="dash-highlight-block">ZERO PRESERVATIVES</span>
+                  <span className="dash-asterisk" aria-hidden="true">*</span>
+                </span>
+                <br />
+                PURE BUTTER.
+                <br />
+                100% FRESHLY BAKED.
+              </h2>
+              <div className="dash-cta-row">
+                <a href="#menu" className="btn-blob btn-blob--sm">
+                  What We Are Baking
                 </a>
-              ))}
+                <span className="dash-sub-note">Small-batch brownies &amp; cakes baked strictly to pre-order.</span>
+              </div>
             </div>
+
+            <aside className="dash-menu-box" aria-label="House specialties">
+              <div className="dash-menu-head">
+                <span>SPECIALTIES</span>
+                <span aria-hidden="true">&minus;</span>
+              </div>
+              <ul className="dash-menu-list">
+                {SPECIALTIES.map((item, idx) => (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      className={`dash-menu-item ${selected === idx ? "is-active" : ""}`}
+                      onMouseEnter={() => setSelected(idx)}
+                      onFocus={() => setSelected(idx)}
+                    >
+                      <span>{item.label}</span>
+                      <span className="dash-menu-dot" aria-hidden="true"></span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div className="dash-menu-foot">
+                <div className="dash-menu-mode is-active">
+                  <span className="dash-radio-sq" aria-hidden="true"></span>
+                  <span>MADE TO ORDER</span>
+                </div>
+                <div className="dash-menu-mode">
+                  <span className="dash-radio-sq dash-radio-sq--empty" aria-hidden="true"></span>
+                  <span>24–48 HRS NOTICE</span>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       </div>
