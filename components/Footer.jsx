@@ -4,6 +4,17 @@ import { EMAIL } from "@/lib/whatsapp";
 import { SocialIcon } from "@/components/Doodles";
 import { useUI } from "./UIProvider";
 
+const FOOTER_LINKS = [
+  { href: "#home", label: "Home" },
+  { href: "#menu", label: "Signature Menu" },
+  { href: "#box-builder", label: "Custom Box" },
+  { href: "#about", label: "Our Story" },
+  { href: "#how-to-order", label: "How to Order" },
+  { href: "#reviews", label: "Reviews" },
+  { href: "#gallery", label: "Gallery" },
+  { href: "#contact", label: "Contact" },
+];
+
 const HIGHLIGHTS = [
   "Classic Fudgy Brownies", "Nutella Swirl Brownies", "Bombshell Oreo Brownies",
   "Blonde Brownies (Haole)", "Tin Can Dream Cake", "12-Brownie Sampler Box",
@@ -69,7 +80,7 @@ export default function Footer() {
             <div className="footer-column">
               <h5>Quick Links</h5>
               <ul className="footer-nav">
-                {NAV_LINKS.map((l) => (
+                {FOOTER_LINKS.map((l) => (
                   <li key={l.href}>
                     <a href={l.href}>{l.label}</a>
                   </li>
