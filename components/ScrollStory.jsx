@@ -16,25 +16,42 @@ export default function ScrollStory() {
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
-        const hero = gsap.timeline({ defaults: { ease: "power3.out" }, delay: 0.08 });
+        const hero = gsap.timeline({ defaults: { ease: "power3.out" }, delay: 0.06 });
 
         hero
-          .from(".hero h1", { y: 30, autoAlpha: 0, duration: 0.9 })
-          .from(".hero-text > p", { y: 20, autoAlpha: 0, duration: 0.7 }, "-=0.55")
-          .from(".hero-actions", { y: 18, autoAlpha: 0, duration: 0.6 }, "-=0.45")
-          .from(".hero-proof", { y: 18, autoAlpha: 0, duration: 0.6 }, "-=0.4")
+          .from(".hero-word", {
+            y: 26,
+            scale: 0.92,
+            autoAlpha: 0,
+            duration: 0.55,
+            ease: "back.out(1.6)",
+            stagger: 0.06,
+          })
           .from(
-            ".hero-cake-card",
-            { clipPath: "inset(0% 0% 100% 0%)", duration: 1.1, ease: "power3.inOut" },
-            "-=1.15"
+            ".hero-sticker-fudgy, .hero-sticker-eggless, .hero-sub-inline-sticker",
+            {
+              scale: 0,
+              autoAlpha: 0,
+              duration: 0.55,
+              ease: "back.out(2.1)",
+              stagger: 0.09,
+            },
+            "-=0.35"
           )
-          .from(".hero-cake-card img", { scale: 1.14, duration: 1.3, ease: "power2.out" }, "<")
+          .from(".hero-sub", { y: 18, clipPath: "inset(0 100% 0 0)", autoAlpha: 0, duration: 0.6 }, "-=0.35")
+          .from(".hero-desc", { y: 16, autoAlpha: 0, duration: 0.5 }, "-=0.35")
+          .from(".hero-actions", { y: 16, autoAlpha: 0, duration: 0.5 }, "-=0.3")
+          .from(".hero-rating-row", { y: 12, autoAlpha: 0, duration: 0.45 }, "-=0.28")
           .from(
-            ".hero-stamp",
-            { scale: 0.7, rotation: -12, autoAlpha: 0, duration: 0.7, ease: "back.out(1.6)" },
+            ".hero-panel",
+            { scale: 0.92, autoAlpha: 0, duration: 0.65, ease: "back.out(1.3)" },
+            "-=0.8"
+          )
+          .from(
+            ".hero-cutout",
+            { y: 30, scale: 0.9, autoAlpha: 0, duration: 0.7, ease: "back.out(1.4)" },
             "-=0.5"
-          )
-          .from(".hero-photo-caption", { y: 10, autoAlpha: 0, duration: 0.5 }, "-=0.35");
+          );
 
         const staggerIn = (targets, trigger, vars = {}) => {
           const items = q(targets);
@@ -43,7 +60,7 @@ export default function ScrollStory() {
           gsap.from(items, {
             y: 26,
             autoAlpha: 0,
-            duration: 0.75,
+            duration: 0.65,
             ease: "power3.out",
             stagger: 0.08,
             scrollTrigger: {
@@ -55,90 +72,38 @@ export default function ScrollStory() {
           });
         };
 
-        q(".section-header").forEach((header) => {
-          gsap.from(Array.from(header.children), {
-            y: 22,
-            autoAlpha: 0,
-            duration: 0.7,
-            ease: "power3.out",
-            stagger: 0.08,
-            scrollTrigger: { trigger: header, start: "top 88%", once: true },
-          });
-        });
-
-        staggerIn(".trust-card", ".trust-grid", { y: 18, duration: 0.6, stagger: 0.07 });
-
-        gsap.from(".about-frame", {
-          clipPath: "inset(0% 0% 100% 0%)",
-          duration: 1.1,
-          ease: "power3.inOut",
-          scrollTrigger: { trigger: first(".about-media-box"), start: "top 82%", once: true },
-        });
-        gsap.from(".about-frame img", {
-          scale: 1.12,
-          duration: 1.3,
-          ease: "power2.out",
-          scrollTrigger: { trigger: first(".about-media-box"), start: "top 82%", once: true },
-        });
-        gsap.from(".about-seal", {
-          scale: 0.82,
-          rotation: -8,
-          autoAlpha: 0,
-          duration: 0.7,
-          ease: "back.out(1.5)",
-          scrollTrigger: { trigger: first(".about-media-box"), start: "top 75%", once: true },
-        });
-
-        staggerIn(".filter-pill", ".menu-filter-nav", { y: 14, duration: 0.55, stagger: 0.05 });
-        staggerIn(".box-size-card", ".box-size-cards", { y: 18, duration: 0.6, stagger: 0.08 });
-        staggerIn(".flavor-card", ".flavors-picker-grid", { y: 18, duration: 0.6, stagger: 0.05 });
-        gsap.from(".builder-aside", {
+        gsap.from(".about-squircle", {
           y: 28,
           autoAlpha: 0,
-          duration: 0.8,
+          duration: 0.75,
           ease: "power3.out",
-          scrollTrigger: { trigger: first(".builder-container"), start: "top 78%", once: true },
+          scrollTrigger: { trigger: first("#about"), start: "top 84%", once: true },
         });
+        staggerIn(".about-content > *", ".about-content", { y: 20, duration: 0.6, stagger: 0.07 });
 
-        staggerIn(".step-block", ".steps-container", { y: 24, duration: 0.7, stagger: 0.12 });
-        gsap.fromTo(
-          ".steps-rule",
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: first(".steps-container"),
-              start: "top 85%",
-              end: "bottom 60%",
-              scrub: 0.6,
-            },
-          }
-        );
-        gsap.from(".savor-card", {
-          y: 24,
-          autoAlpha: 0,
-          duration: 0.8,
-          ease: "power3.out",
-          scrollTrigger: { trigger: first(".savor-card"), start: "top 85%", once: true },
-        });
-
-        staggerIn(".review-box", ".reviews-grid", { y: 26, duration: 0.75, stagger: 0.1 });
-        staggerIn(".mosaic-tile", ".gallery-mosaic", { y: 30, duration: 0.8, stagger: 0.09 });
-
-        staggerIn(".contact-card, .form-panel", ".contact-layout", { y: 26, duration: 0.8, stagger: 0.12 });
-        staggerIn(".footer-mosaic > *", ".footer-mosaic", { y: 20, duration: 0.6, stagger: 0.08 });
-
-        gsap.to(".hero-cake-card img", {
-          yPercent: -7,
+        gsap.to(".dark-band-bg-wheat", {
+          y: -20,
           ease: "none",
           scrollTrigger: {
-            trigger: first(".hero"),
-            start: "top top",
+            trigger: first(".dark-band-card"),
+            start: "top bottom",
             end: "bottom top",
             scrub: true,
           },
         });
+
+        staggerIn(".builder-step-card, .builder-aside", ".builder-container", { y: 24, stagger: 0.1 });
+        staggerIn(".collage-stage > *", ".collage-stage", { y: 28, duration: 0.65, stagger: 0.08 });
+        staggerIn(".review-box", ".reviews-grid", { y: 24, duration: 0.65, stagger: 0.09 });
+        gsap.from(".teal-band-card", {
+          y: 26,
+          autoAlpha: 0,
+          duration: 0.7,
+          ease: "power3.out",
+          scrollTrigger: { trigger: first(".teal-band-card"), start: "top 86%", once: true },
+        });
+        staggerIn(".mosaic-tile", ".gallery-mosaic", { y: 24, duration: 0.65, stagger: 0.07 });
+        staggerIn(".contact-card, .form-panel", ".contact-layout", { y: 24, duration: 0.7, stagger: 0.12 });
       }, document.body);
 
       return () => ctx.revert();

@@ -1,20 +1,30 @@
 import { REVIEWS } from "@/lib/data";
+import { StarIcon } from "@/components/Doodles";
+
+const REVIEW_THEMES = ["review-box--sky", "review-box--peach", "review-box--yellow"];
 
 export default function Reviews() {
   return (
-    <section id="reviews" className="reviews-section">
+    <section id="reviews" className="reviews-section band-space">
       <div className="container">
-        <div className="section-header" data-index="05">
-          <h2 className="section-title">Loved by Dessert <em>Connoisseurs</em></h2>
+        <div className="reviews-header">
+          <h2 className="section-h2">Loved by Dessert Connoisseurs</h2>
+          <span className="sticker sticker--green-dark sticker--sm" aria-hidden="true">
+            500+ Happy Orders
+          </span>
         </div>
 
         <div className="reviews-grid">
-          {REVIEWS.map((r) => (
-            <figure className="review-box" key={r.name}>
-              <div className="quote-glyph" aria-hidden="true">&ldquo;</div>
-              <div className="review-stars">
-                <span className="sr-only">Rated 5 out of 5</span>
-                {[...Array(5)].map((_, i) => <i key={i} className="fas fa-star" aria-hidden="true"></i>)}
+          {REVIEWS.map((r, idx) => (
+            <figure className={`review-box ${REVIEW_THEMES[idx % REVIEW_THEMES.length]}`} key={r.name}>
+              <div className="review-top">
+                <div className="quote-glyph" aria-hidden="true">&ldquo;</div>
+                <div className="review-stars">
+                  <span className="sr-only">Rated 5 out of 5</span>
+                  {[...Array(5)].map((_, i) => (
+                    <StarIcon key={i} size={18} fill="#FFFFFF" stroke="#311311" />
+                  ))}
+                </div>
               </div>
               <blockquote className="review-quote">{r.quote}</blockquote>
               <figcaption className="reviewer-meta">
