@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/components/CartProvider";
+import { BagIcon, ChevronIcon, SocialIcon } from "@/components/Doodles";
 import {
   MAX_QUANTITY,
   MIN_QUANTITY,
@@ -85,7 +86,7 @@ export default function Cart() {
           onClick={openCart}
           aria-label={`Open order: ${count} ${count === 1 ? "item" : "items"}, ${formatPrice(total)}`}
         >
-          <i className="fas fa-basket-shopping" aria-hidden="true"></i>
+          <BagIcon size={18} />
           <span className="cart-floating-count" aria-hidden="true">{count}</span>
           <span className="cart-floating-total">{formatPrice(total)}</span>
         </button>
@@ -98,7 +99,8 @@ export default function Cart() {
             <span>{formatPrice(total)}</span>
           </div>
           <button type="button" className="btn-cart-view" onClick={openCart}>
-            View Order <i className="fas fa-arrow-right" aria-hidden="true"></i>
+            <span>View Order</span>
+            <ChevronIcon size={14} direction="right" />
           </button>
         </div>
       )}
@@ -128,7 +130,7 @@ export default function Cart() {
                     <li className="cart-item" key={item.key}>
                       <div className="cart-item-info">
                         <h3>{item.name}</h3>
-                        <p>{item.size} <span aria-hidden="true">·</span> {item.pieces}</p>
+                        <p>{item.size} <span aria-hidden="true">&middot;</span> {item.pieces}</p>
                         <span className="cart-unit-price">{formatPrice(item.unitPrice)} each</span>
                       </div>
                       <div className="cart-item-actions">
@@ -138,7 +140,7 @@ export default function Cart() {
                           onClick={() => removeItem(item.key)}
                           aria-label={`Remove ${item.name} from order`}
                         >
-                          <i className="fas fa-trash" aria-hidden="true"></i>
+                          Remove
                         </button>
                         <div className="quantity-stepper cart-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
                           <button
@@ -183,25 +185,28 @@ export default function Cart() {
                   <div className="cart-actions">
                     <button type="button" className="btn-cart-clear" onClick={clearCart}>Clear order</button>
                     <a
-                      className="btn-order-wa btn-cart-review"
+                      className="btn-blob btn-blob--sm btn-cart-review"
                       href={reviewHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={closeCart}
                     >
-                      Review Order <i className="fab fa-whatsapp" aria-hidden="true"></i>
+                      <span>Review Order</span>
+                      <SocialIcon kind="whatsapp" size={16} />
                     </a>
                   </div>
                 </footer>
               </>
             ) : (
               <div className="cart-empty">
-                <span className="cart-empty-icon"><i className="fas fa-basket-shopping" aria-hidden="true"></i></span>
+                <span className="cart-empty-icon">
+                  <BagIcon size={30} />
+                </span>
                 <h3>Your order box is empty</h3>
-                <p>Add a signature creation to start building your pre-order.</p>
+                <p className="body-copy">Add a signature creation to start building your pre-order.</p>
                 <button
                   type="button"
-                  className="btn-cart-browse"
+                  className="btn-blob btn-blob--sm btn-cart-browse"
                   onClick={() => {
                     closeCart();
                     document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });

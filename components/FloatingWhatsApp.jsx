@@ -1,4 +1,5 @@
 import { waLink } from "@/lib/whatsapp";
+import { SocialIcon } from "@/components/Doodles";
 
 export default function FloatingWhatsApp() {
   return (
@@ -9,7 +10,7 @@ export default function FloatingWhatsApp() {
       className="float-wa-btn"
       aria-label="Chat on WhatsApp"
     >
-      <i className="fab fa-whatsapp"></i>
+      <SocialIcon kind="whatsapp" size={26} />
       <span className="wa-tooltip">Chat with Shafa &amp; Order</span>
     </a>
   );
