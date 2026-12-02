@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { NAV_LINKS } from "@/lib/data";
 import { waLink } from "@/lib/whatsapp";
 import { useCart } from "@/components/CartProvider";
-import { AnnouncementBadge, BagIcon, ChevronIcon, GiftDoodle } from "@/components/Doodles";
+import { AnnouncementBadge, BagIcon, ChevronIcon } from "@/components/Doodles";
 
 const HELLO = waLink("Hi Shafa's Dessert House! I'd like to place a fresh pre-order.");
 
@@ -97,7 +97,6 @@ export default function Navbar() {
                   className={`nav-link ${active === l.href ? "active" : ""}`}
                   aria-current={active === l.href ? "location" : undefined}
                 >
-                  {l.hasGiftIcon && <GiftDoodle size={16} />}
                   <span>{l.label}</span>
                 </a>
               </li>
