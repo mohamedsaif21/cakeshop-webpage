@@ -2,22 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { NAV_LINKS } from "@/lib/data";
 import { waLink } from "@/lib/whatsapp";
-import { useCart } from "@/components/CartProvider";
-import { AnnouncementBadge, BagIcon, ChevronIcon } from "@/components/Doodles";
+import { ChevronIcon, SocialIcon } from "@/components/Doodles";
 
 const HELLO = waLink("Hi Shafa's Dessert House! I'd like to place a fresh pre-order.");
-
-const ANNOUNCEMENTS = [
-  { kind: "spark", prefix: "", bold: "Baked fresh", rest: " to order" },
-  { kind: "clock", prefix: "Pre-order ", bold: "24–48 hours", rest: " ahead" },
-  { kind: "leaf", prefix: "", bold: "100%", rest: " eggless options" },
-];
 
 export default function Navbar() {
   const [drawer, setDrawer] = useState(false);
   const [active, setActive] = useState(NAV_LINKS[0].href);
-  const [announceIdx, setAnnounceIdx] = useState(0);
-  const { count, openCart } = useCart();
   const toggleRef = useRef(null);
   const closeRef = useRef(null);
 
@@ -33,13 +24,6 @@ export default function Navbar() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    if (reduced) return undefined;
-    const id = setInterval(() => setAnnounceIdx((i) => (i + 1) % ANNOUNCEMENTS.length), 3500);
-    return () => clearInterval(id);
   }, []);
 
   const closeDrawer = () => {
@@ -62,24 +46,6 @@ export default function Navbar() {
 
   return (
     <>
-      <div className="announcement-bar" role="region" aria-label="Bakery announcements">
-        <div className="announcement-inner">
-          {ANNOUNCEMENTS.map((item, idx) => (
-            <div
-              key={item.bold + item.rest}
-              className={`announce-item ${idx === announceIdx ? "is-active-mobile" : ""}`}
-            >
-              <AnnouncementBadge kind={item.kind} />
-              <span>
-                {item.prefix}
-                <strong>{item.bold}</strong>
-                {item.rest}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
       <header className="site-header">
         <nav className="navbar" id="navbar" aria-label="Primary navigation">
           <a href="#home" className="brand-logo" aria-label="Shafa's Dessert House home">
@@ -104,22 +70,18 @@ export default function Navbar() {
           </ul>
 
           <div className="nav-actions">
-            <a href={HELLO} target="_blank" rel="noopener noreferrer" className="btn-blob btn-blob--sm">
-              Order on WhatsApp
+            <a href="#contact" className="btn-blob btn-blob--sm">
+              Order
             </a>
-            <button
-              type="button"
-              className="nav-bag-btn"
-              onClick={openCart}
-              aria-label={count > 0 ? `Open order bag with ${count} items` : "Open order bag"}
+            <a
+              href={HELLO}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nav-wa-btn"
+              aria-label="Chat with Shafa on WhatsApp"
             >
-              <BagIcon size={20} />
-              {count > 0 ? (
-                <span className="nav-bag-count" aria-hidden="true">{count}</span>
-              ) : (
-                <span className="nav-bag-dot" aria-hidden="true"></span>
-              )}
-            </button>
+              <SocialIcon kind="whatsapp" size={22} />
+            </a>
             <button
               ref={toggleRef}
               type="button"
@@ -165,9 +127,13 @@ export default function Navbar() {
             ))}
           </ul>
         </div>
-        <div>
-          <a href={HELLO} target="_blank" rel="noopener noreferrer" className="btn-blob drawer-cta">
-            Chat on WhatsApp
+        <div className="drawer-footer-actions">
+          <a href="#contact" className="btn-blob drawer-cta" onClick={closeDrawer}>
+            Order Now
+          </a>
+          <a href={HELLO} target="_blank" rel="noopener noreferrer" className="btn-blob btn-blob--outline drawer-cta">
+            <SocialIcon kind="whatsapp" size={20} />
+            <span>Chat on WhatsApp</span>
           </a>
           <p className="drawer-contact">
             +91 90435 69743 &middot; Pre-Order Only

@@ -12,7 +12,6 @@ import {
   formatPrice,
 } from "@/lib/whatsapp";
 import {
-  BagIcon,
   BrownieSliceDoodle,
   ChevronIcon,
   CookieDoodle,
@@ -152,7 +151,6 @@ function ProductCard({ p, index }) {
           onClick={() => addProduct(p, idx, quantity)}
           disabled={soldOut}
         >
-          <BagIcon size={17} />
           <span>Add to Order</span>
         </button>
       </div>

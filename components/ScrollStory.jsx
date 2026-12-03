@@ -97,7 +97,7 @@ export default function ScrollStory() {
           ease: "power3.out",
           scrollTrigger: { trigger: first(".dash-band-card"), start: "top 86%", once: true },
         });
-        staggerIn(".mosaic-tile", ".gallery-mosaic", { y: 24, duration: 0.65, stagger: 0.07 });
+        staggerIn(".gallery-card", ".gallery-strip", { y: 24, duration: 0.65, stagger: 0.07 });
         staggerIn(".contact-card, .form-panel", ".contact-layout", { y: 24, duration: 0.7, stagger: 0.12 });
       }, document.body);
 
