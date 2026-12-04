@@ -1,7 +1,7 @@
 "use client";
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import { inr } from "@/lib/invoice/format";
+import MenuPhoto from "./MenuPhoto";
 import s from "./PosApp.module.css";
 import {
   PAYMENT_METHODS,
@@ -178,22 +178,12 @@ export default function BillingWorkspace({
                   onClick={() => onAddProduct(product, activeSize)}
                   aria-label={`Tap to add ${product.name} (${activeSize})`}
                 >
-                  {product.photo ? (
-                    <Image
-                      src={product.photo}
-                      alt={product.name}
-                      fill
-                      sizes="(max-width: 639px) 50vw, (max-width: 1279px) 25vw, 220px"
-                      className={s.foodThumbImg}
-                    />
-                  ) : (
-                    <div className={s.foodPlaceholder}>
-                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
-                        <path d="M4 14h16v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Z" />
-                        <path d="M4 14c0-2 2-3 4-3 1.5 0 2.5 1 4 1s2.5-1 4-1c2 0 4 1 4 3" />
-                      </svg>
-                    </div>
-                  )}
+                  <MenuPhoto
+                    src={product.photo}
+                    alt={product.name}
+                    sizes="(max-width: 639px) 50vw, (max-width: 1279px) 25vw, 220px"
+                    imgClassName={s.foodThumbImg}
+                  />
                   {inBillQty > 0 && <span className={s.qtyPillOverlay}>{inBillQty}</span>}
                 </button>
 
@@ -286,11 +276,13 @@ export default function BillingWorkspace({
             lines.map((line) => (
               <div key={line.key} className={s.billLine}>
                 <div className={s.lineThumb}>
-                  {line.photo ? (
-                    <Image src={line.photo} alt="" fill sizes="44px" className={s.foodThumbImg} />
-                  ) : (
-                    <div className={s.foodPlaceholder} />
-                  )}
+                  <MenuPhoto
+                    src={line.photo}
+                    alt=""
+                    sizes="44px"
+                    imgClassName={s.foodThumbImg}
+                    iconSize={18}
+                  />
                 </div>
 
                 <div className={s.lineInfo}>

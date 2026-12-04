@@ -191,9 +191,9 @@ export function RotatingSealBadge() {
         <defs>
           <path id="shafa-badge-circle" d="M70,70 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0" />
         </defs>
-        <text fill="#311311" fontSize="11.5" fontWeight="700" letterSpacing="2.2">
-          <textPath href="#shafa-badge-circle" startOffset="0%">
-            FRESHLY BAKED · HOME BAKED GOODNESS ·
+        <text fill="#311311" fontSize="10.2" fontWeight="700" letterSpacing="2.4">
+          <textPath href="#shafa-badge-circle" startOffset="2%">
+            FRESHLY BAKED · HOME BAKED ·{" "}
           </textPath>
         </text>
       </svg>
