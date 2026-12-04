@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { EMAIL, openWhatsApp } from "@/lib/whatsapp";
 import { useUI } from "./UIProvider";
+import { SocialIcon } from "@/components/Doodles";
 
 const EMPTY = { name: "", phone: "", date: "", diet: "Standard Recipe", items: "", notes: "" };
 
@@ -61,35 +62,60 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="contact-section">
+    <section id="contact" className="contact-section band-space">
       <div className="container contact-layout">
         <div className="contact-card">
-          <h3>Get In Touch with Shafa</h3>
+          <div>
+            <h2 className="section-h2 section-h2--med">Get In Touch with Shafa</h2>
+            <p className="body-copy" style={{ marginTop: "12px" }}>
+              Pre-order 24&ndash;48 hours ahead for fresh small-batch baking, gift hampers, and celebration cakes.
+            </p>
+          </div>
 
           <div className="contact-channels">
-            <div className="channel-item">
-              <div className="channel-icon"><i className="fas fa-phone-alt" aria-hidden="true"></i></div>
+            <div className="channel-item channel-item--sky">
+              <div className="channel-icon">
+                <SocialIcon kind="phone" size={20} />
+              </div>
               <div className="channel-info">
                 <h5>Phone &amp; WhatsApp Concierge</h5>
                 <a href="tel:+919043569743">+91 90435 69743</a>
               </div>
             </div>
-            <div className="channel-item">
-              <div className="channel-icon"><i className="fas fa-envelope" aria-hidden="true"></i></div>
+
+            <div className="channel-item channel-item--peach">
+              <div className="channel-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" strokeWidth="2" />
+                  <path d="m4 7 8 6 8-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
               <div className="channel-info">
                 <h5>Email Address</h5>
                 <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
               </div>
             </div>
-            <div className="channel-item">
-              <div className="channel-icon"><i className="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+
+            <div className="channel-item channel-item--yellow">
+              <div className="channel-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                  <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z" stroke="currentColor" strokeWidth="2" />
+                  <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" strokeWidth="2" />
+                </svg>
+              </div>
               <div className="channel-info">
                 <h5>Bakery Studio Location</h5>
                 <span>Artisanal Home Kitchen &middot; Pre-Order Pickup &amp; Delivery</span>
               </div>
             </div>
-            <div className="channel-item">
-              <div className="channel-icon"><i className="fas fa-clock" aria-hidden="true"></i></div>
+
+            <div className="channel-item channel-item--cream">
+              <div className="channel-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
+                  <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+              </div>
               <div className="channel-info">
                 <h5>Pre-Order Hours</h5>
                 <span>Daily: 9:00 AM &ndash; 9:00 PM (Baking Fresh Every Day)</span>
@@ -99,20 +125,22 @@ export default function Contact() {
 
           <div className="social-tags">
             <a href="https://wa.me/919043569743" target="_blank" rel="noopener noreferrer" className="tag-pill">
-              WhatsApp Us
+              <SocialIcon kind="whatsapp" size={18} />
+              <span>WhatsApp Us</span>
             </a>
             <a
               href="#"
               className="tag-pill"
               onClick={(e) => { e.preventDefault(); showToast("Instagram: @shafasdesserthouse"); }}
             >
-              <i className="fab fa-instagram icon-ig" aria-hidden="true"></i> Instagram
+              <SocialIcon kind="instagram" size={18} />
+              <span>Instagram</span>
             </a>
           </div>
         </div>
 
         <div className="form-panel">
-          <h3 className="panel-title">Pre-Order <em>Inquiry</em></h3>
+          <h3 className="panel-title">Pre-Order Inquiry</h3>
 
           <form onSubmit={sendEmail} aria-describedby={error ? "form-error" : undefined} noValidate>
             <div className="form-duo">
@@ -143,7 +171,7 @@ export default function Contact() {
 
             <div className="form-unit">
               <label htmlFor="clientItems">Treats You Would Like to Order *</label>
-              <input id="clientItems" type="text" className="form-field" placeholder="e.g. 1x Nutella Brownies (Full Box), 1x Dream Cake" required value={form.items} onChange={set("items")} aria-invalid={Boolean(error) && !form.items.trim()} />
+              <input id="clientItems" type="text" className="form-field" placeholder="e.g. 1x Nutella Brownies, 1x Dream Cake" required value={form.items} onChange={set("items")} aria-invalid={Boolean(error) && !form.items.trim()} />
             </div>
 
             <div className="form-unit">
@@ -153,16 +181,16 @@ export default function Contact() {
 
             {error && (
               <p id="form-error" className="form-error" role="alert">
-                <i className="fas fa-circle-exclamation" aria-hidden="true"></i> {error}
+                {error}
               </p>
             )}
 
             <div className="form-btn-row">
-              <button type="button" className="btn-wa-submit" onClick={sendWhatsApp}>
+              <button type="button" className="btn-blob btn-wa-submit" onClick={sendWhatsApp}>
                 Send via WhatsApp
               </button>
-              <button type="submit" className="btn-mail-submit">
-                <i className="fas fa-paper-plane" aria-hidden="true"></i> Send Email
+              <button type="submit" className="btn-blob btn-blob--outline btn-mail-submit">
+                Send Email
               </button>
             </div>
           </form>

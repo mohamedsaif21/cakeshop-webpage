@@ -1,0 +1,193 @@
+"use client";
+import type { MenuItemRecord } from "@/lib/menu/types";
+import { inr } from "@/lib/invoice/format";
+import MyMenuManager from "./MyMenuManager";
+import s from "./PosApp.module.css";
+import { TABLE_OPTIONS, type PosOrderRecord, type PosSection } from "./posData";
+
+type Props = {
+  section: Exclude<PosSection, "billing">;
+  orders: PosOrderRecord[];
+  products: MenuItemRecord[];
+  menuLoading: boolean;
+  menuError: string | null;
+  onReloadMenu: () => void;
+  onProductsChange: (items: MenuItemRecord[]) => void;
+  activeTable: string;
+  onSelectTableForBilling: (table: string) => void;
+  onResumeDraft: (order: PosOrderRecord) => void;
+  onGoToBilling: () => void;
+};
+
+export default function PosViews({
+  section,
+  orders,
+  products,
+  menuLoading,
+  menuError,
+  onReloadMenu,
+  onProductsChange,
+  activeTable,
+  onSelectTableForBilling,
+  onResumeDraft,
+  onGoToBilling,
+}: Props) {
+  const chargedOrders = orders.filter((o) => o.status === "charged");
+  const draftOrders = orders.filter((o) => o.status === "draft");
+  const totalRevenue = chargedOrders.reduce((sum, o) => sum + o.total, 0);
+
+  if (section === "dashboard") {
+    return (
+      <div className={s.moduleWrap}>
+        <div className={s.statGrid}>
+          <div className={s.statCard}>
+            <small>Session Sales</small>
+            <strong>{inr(totalRevenue)}</strong>
+          </div>
+          <div className={s.statCard}>
+            <small>Charged Bills</small>
+            <strong>{chargedOrders.length}</strong>
+          </div>
+          <div className={s.statCard}>
+            <small>Saved Drafts</small>
+            <strong>{draftOrders.length}</strong>
+          </div>
+          <div className={s.statCard}>
+            <small>Active Menu Items</small>
+            <strong>{products.filter((product) => product.active).length}</strong>
+          </div>
+        </div>
+        <div className={s.panelCard}>
+          <h3>Cafe POS Overview</h3>
+          <p className={s.panelSub}>
+            Billing is live and connected to your dessert catalog. Full analytics charts will expand here next.
+          </p>
+          <button type="button" className={s.chargeBtn} style={{ maxWidth: 240 }} onClick={onGoToBilling}>
+            Open Billing POS →
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (section === "menu") {
+    return (
+      <MyMenuManager
+        products={products}
+        onProductsChange={onProductsChange}
+        loading={menuLoading}
+        error={menuError}
+        onReload={onReloadMenu}
+      />
+    );
+  }
+
+  if (section === "orders") {
+    return (
+      <div className={s.moduleWrap}>
+        <div className={s.panelCard}>
+          <h3>Orders &amp; Drafts ({orders.length})</h3>
+          <p className={s.panelSub}>
+            Bills charged or saved as drafts from the Billing screen appear here.
+          </p>
+          {orders.length === 0 ? (
+            <button type="button" className={s.chargeBtn} style={{ maxWidth: 220 }} onClick={onGoToBilling}>
+              Create First Bill →
+            </button>
+          ) : (
+            <div className={s.orderList}>
+              {orders.map((ord) => (
+                <div key={ord.id} className={s.orderRow}>
+                  <div>
+                    <strong>
+                      {ord.customerName.trim() || "Walk-in Customer"} · {ord.tableLabel}
+                    </strong>
+                    <div style={{ fontSize: "0.78rem", color: "var(--pos-choc-muted)" }}>
+                      {ord.customerPhone.trim() || "No phone"} ·{" "}
+                      {ord.lines.reduce((a, l) => a + l.qty, 0)} items · {ord.payment}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span
+                      className={`${s.statusPill} ${
+                        ord.status === "charged" ? s.statusCharged : s.statusDraft
+                      }`}
+                    >
+                      {ord.status}
+                    </span>
+                    <strong>{inr(ord.total)}</strong>
+                    {ord.status === "draft" && (
+                      <button
+                        type="button"
+                        className={s.resetOrderBtn}
+                        onClick={() => onResumeDraft(ord)}
+                      >
+                        Resume
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (section === "tables") {
+    return (
+      <div className={s.moduleWrap}>
+        <div className={s.panelCard}>
+          <h3>Tables &amp; Order Channels</h3>
+          <p className={s.panelSub}>
+            Select a table or channel to assign directly to your active Billing order.
+          </p>
+          <div className={s.tableGrid}>
+            {TABLE_OPTIONS.map((tbl) => (
+              <button
+                key={tbl}
+                type="button"
+                className={`${s.tableTile} ${activeTable === tbl ? s.tableTileActive : ""}`}
+                onClick={() => onSelectTableForBilling(tbl)}
+              >
+                <strong>{tbl}</strong>
+                <small style={{ opacity: 0.78 }}>
+                  {activeTable === tbl ? "Active in Billing" : "Tap to bill"}
+                </small>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const copy: Record<"customers" | "loyalty" | "settings", { title: string; desc: string }> = {
+    customers: {
+      title: "Customers",
+      desc: "Customer directory and WhatsApp contact history will be built here in the next step.",
+    },
+    loyalty: {
+      title: "Loyalty & Rewards",
+      desc: "Repeat-buyer stamps, brownie box rewards, and festive promo rules will be built here next.",
+    },
+    settings: {
+      title: "POS Settings",
+      desc: "Shop profile, tax/packaging defaults, and customer details for Shafa's Dessert House.",
+    },
+  };
+
+  const info = copy[section];
+  return (
+    <div className={s.moduleWrap}>
+      <div className={s.panelCard}>
+        <h3>{info.title}</h3>
+        <p className={s.panelSub}>{info.desc}</p>
+        <button type="button" className={s.chargeBtn} style={{ maxWidth: 220 }} onClick={onGoToBilling}>
+          Return to Billing →
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { BOX_SIZES, FLAVORS } from "@/lib/data";
 import { openWhatsApp } from "@/lib/whatsapp";
 import { useUI } from "./UIProvider";
+import { GiftDoodle } from "@/components/Doodles";
 
 export default function BoxBuilder() {
   const { showToast } = useUI();
@@ -49,59 +50,71 @@ export default function BoxBuilder() {
   };
 
   return (
-    <section id="box-builder" className="box-builder-section">
+    <section id="box-builder" className="box-builder-section band-space">
       <div className="container">
-        <div className="section-header" data-index="03">
-          <h2 className="section-title">Build Your <em>Custom Brownie Box</em></h2>
+        <div className="builder-head">
+          <h2 className="section-h2">Build Your Custom Brownie Box</h2>
+          <span className="sticker sticker--orange sticker--sm" aria-hidden="true">
+            <GiftDoodle size={15} /> Mix &amp; Match
+          </span>
         </div>
 
         <div className="builder-container">
           <div className="builder-main">
-            <div className="builder-step-title">
-              <span className="step-circle">1</span>
-              <h3 className="step-heading">Select Your Box Size</h3>
-            </div>
-            <div className="box-size-cards" role="group" aria-label="Choose a box size">
-              {BOX_SIZES.map((b) => (
-                <button
-                  key={b.size}
-                  type="button"
-                  className={`box-size-card ${box.size === b.size ? "selected" : ""}`}
-                  aria-pressed={box.size === b.size}
-                  onClick={() => chooseSize(b)}
-                >
-                  <span className="box-size-info">
-                    <span className="box-size-title">{b.title}</span>
-                    <span className="box-size-text">{b.text}</span>
-                  </span>
-                  <span className="box-size-price">₹{b.price.toLocaleString("en-IN")}</span>
-                </button>
-              ))}
+            <div className="builder-step-card">
+              <div className="builder-step-title">
+                <span className="step-circle">1</span>
+                <h3 className="step-heading">Select Your Box Size</h3>
+              </div>
+              <div className="box-size-cards" role="group" aria-label="Choose a box size">
+                {BOX_SIZES.map((b) => (
+                  <button
+                    key={b.size}
+                    type="button"
+                    className={`box-size-card ${box.size === b.size ? "selected" : ""}`}
+                    aria-pressed={box.size === b.size}
+                    onClick={() => chooseSize(b)}
+                  >
+                    <span className="box-size-info">
+                      <span className="box-size-title">{b.title}</span>
+                      <span className="box-size-text">{b.text}</span>
+                    </span>
+                    <span className="box-size-price">₹{b.price.toLocaleString("en-IN")}</span>
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="builder-step-title">
-              <span className="step-circle">2</span>
-              <h3 className="step-heading">Choose Your Flavors</h3>
-            </div>
-            <div className="flavors-picker-grid">
-              {FLAVORS.map((f) => (
-                <div className="flavor-card" key={f.name}>
-                  <div className="flavor-meta">
-                    <h5>{f.name}</h5>
-                    <span>{f.note}</span>
+            <div className="builder-step-card">
+              <div className="builder-step-title">
+                <span className="step-circle">2</span>
+                <h3 className="step-heading">Choose Your Flavors</h3>
+              </div>
+              <div className="flavors-picker-grid">
+                {FLAVORS.map((f) => (
+                  <div className={`flavor-card ${counts[f.name] > 0 ? "has-items" : ""}`} key={f.name}>
+                    <div className="flavor-meta">
+                      <h5>{f.name}</h5>
+                      <span>{f.note}</span>
+                    </div>
+                    <div className="count-controls" role="group" aria-label={`Quantity of ${f.name}`}>
+                      <button className="count-btn" type="button" onClick={() => update(f.name, -1)} aria-label={`Remove one ${f.name}`}>&minus;</button>
+                      <span className="count-display" aria-live="polite">{counts[f.name]}</span>
+                      <button className="count-btn" type="button" onClick={() => update(f.name, 1)} aria-label={`Add one ${f.name}`}>+</button>
+                    </div>
                   </div>
-                  <div className="count-controls" role="group" aria-label={`Quantity of ${f.name}`}>
-                    <button className="count-btn" type="button" onClick={() => update(f.name, -1)} aria-label={`Remove one ${f.name}`}>&minus;</button>
-                    <span className="count-display" aria-live="polite">{counts[f.name]}</span>
-                    <button className="count-btn" type="button" onClick={() => update(f.name, 1)} aria-label={`Add one ${f.name}`}>+</button>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
 
           <aside className="builder-aside" aria-label="Your box summary">
             <div className="builder-summary">
+              <div className="builder-step-title" style={{ marginBottom: 0 }}>
+                <span className="step-circle">3</span>
+                <h3 className="step-heading">Box Summary</h3>
+              </div>
+
               <div className="status-box">
                 <div className="status-header">
                   <span>Box Fill Status</span>
@@ -126,7 +139,7 @@ export default function BoxBuilder() {
                   <span className="total-lbl">Total Box Price</span>
                   <span className="total-val">₹{box.price.toLocaleString("en-IN")}</span>
                 </div>
-                <button className="btn-box-checkout" type="button" onClick={order} disabled={!complete}>
+                <button className="btn-blob btn-box-checkout" type="button" onClick={order} disabled={!complete}>
                   Order Custom Box
                 </button>
               </div>

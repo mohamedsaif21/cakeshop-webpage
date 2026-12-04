@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { fetchMenu } from "@/lib/menu/client";
 import CartOrderSheet from "./CartOrderSheet";
 import ProductCustomizerSheet from "./ProductCustomizerSheet";
 import s from "./MenuSection.module.css";
@@ -76,6 +77,7 @@ export default function MenuSection() {
   const [tab, setTab] = useState<FilterTab>("all");
   const [under500Only, setUnder500Only] = useState(false);
   const [search, setSearch] = useState("");
+  const [items, setItems] = useState<MenuItem[]>(ITEMS);
 
   const [sizes, setSizes] = useState<Record<string, Size>>({});
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -101,6 +103,31 @@ export default function MenuSection() {
       }
     } catch {}
     setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadItems = async () => {
+      try {
+        const activeItems = await fetchMenu(true);
+        if (!cancelled) setItems(activeItems);
+      } catch {}
+    };
+
+    void loadItems();
+    const onFocus = () => void loadItems();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void loadItems();
+    };
+
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   useEffect(() => {
@@ -165,20 +192,34 @@ export default function MenuSection() {
     () =>
       Object.entries(cart).flatMap(([key, qty]) => {
         const [id, size] = key.split("|") as [string, Size];
-        const item = ITEMS.find((i) => i.id === id);
+        const item = items.find((i) => i.id === id);
         if (!item || (size !== "half" && size !== "full")) return [];
         return [{ key, item, size, qty, price: item[size], prefs: prefsMap[key] ?? DEFAULT_CUSTOMIZATION }];
       }),
-    [cart, prefsMap]
+    [cart, items, prefsMap]
   );
 
   const count = lines.reduce((a, l) => a + l.qty, 0);
   const total = lines.reduce((a, l) => a + l.qty * l.price, 0);
   const showOrderBar = count > 0 && !cartOpen && !customizingItem;
 
+  const categoryCards = useMemo(
+    () =>
+      CATEGORY_CARDS.map((card) => ({
+        ...card,
+        count:
+          card.id === "all"
+            ? items.length
+            : card.id === "blondies"
+              ? items.filter((item) => item.isBlondie).length
+              : items.filter((item) => item.cat === card.id).length,
+      })),
+    [items]
+  );
+
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const filtered = ITEMS.filter((item) => {
+    const filtered = items.filter((item) => {
       if (tab === "blondies" && !item.isBlondie) return false;
       if ((tab === "brownies" || tab === "cakes") && item.cat !== tab) return false;
       if (under500Only && item.half >= 500) return false;
@@ -190,7 +231,7 @@ export default function MenuSection() {
     });
 
     return filtered;
-  }, [tab, under500Only, search]);
+  }, [items, tab, under500Only, search]);
 
   const sendOrder = () => {
     if (!lines.length) return;
@@ -205,7 +246,7 @@ export default function MenuSection() {
   };
 
   const activeCategoryLabel =
-    CATEGORY_CARDS.find((c) => c.id === tab)?.label ?? "All Treats";
+    categoryCards.find((c) => c.id === tab)?.label ?? "All Treats";
 
   return (
     <div className={`${s.root} ${showOrderBar ? s.rootWithBar : ""}`}>
@@ -276,7 +317,7 @@ export default function MenuSection() {
           </div>
 
           <div className={s.catRail}>
-            {CATEGORY_CARDS.map((cat) => {
+            {categoryCards.map((cat) => {
               const active = tab === cat.id;
               return (
                 <button
@@ -303,7 +344,7 @@ export default function MenuSection() {
         <div className="shafa-container">
           <div className={s.filterRow}>
             <div className={s.pillGroup}>
-              {CATEGORY_CARDS.map((c) => (
+              {categoryCards.map((c) => (
                 <button
                   key={c.id}
                   type="button"

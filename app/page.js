@@ -1,12 +1,12 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import TrustBar from "@/components/TrustBar";
-import Marquee from "@/components/Marquee";
 import About from "@/components/About";
 import Menu from "@/components/Menu";
+import TrustBar from "@/components/TrustBar";
 import BoxBuilder from "@/components/BoxBuilder";
 import Process from "@/components/Process";
 import Reviews from "@/components/Reviews";
+import TealBand from "@/components/TealBand";
 import Gallery from "@/components/Gallery";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
@@ -21,13 +21,13 @@ export default function Home() {
       <Navbar />
       <main id="main">
         <Hero />
-        <TrustBar />
-        <Marquee />
         <About />
         <Menu />
+        <TrustBar />
         <BoxBuilder />
         <Process />
         <Reviews />
+        <TealBand />
         <Gallery />
         <Contact />
       </main>
