@@ -1,10 +1,10 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { inr } from "@/lib/invoice/format";
 import { createMenuItem, updateMenuItem, uploadMenuPhoto } from "@/lib/menu/client";
 import type { MenuCategory, MenuItemRecord } from "@/lib/menu/types";
+import MenuPhoto from "./MenuPhoto";
 import s from "./PosApp.module.css";
 
 type Props = {
@@ -308,14 +308,7 @@ export default function MyMenuManager({
               className={`${s.menuRow} ${item.active ? "" : s.menuRowHidden}`}
             >
               <div className={s.menuThumb}>
-                {item.photo ? (
-                  <Image src={item.photo} alt="" fill sizes="56px" className={s.foodThumbImg} />
-                ) : (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
-                    <path d="M4 14h16v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Z" />
-                    <path d="M4 14c0-2 2-3 4-3 1.5 0 2.5 1 4 1s2.5-1 4-1c2 0 4 1 4 3" />
-                  </svg>
-                )}
+                <MenuPhoto src={item.photo} alt="" sizes="56px" imgClassName={s.foodThumbImg} iconSize={22} />
               </div>
 
               <div className={s.menuRowInfo}>
