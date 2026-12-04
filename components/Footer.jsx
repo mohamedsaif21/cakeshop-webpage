@@ -1,5 +1,4 @@
 "use client";
-import { NAV_LINKS } from "@/lib/data";
 import { EMAIL } from "@/lib/whatsapp";
 import { SocialIcon } from "@/components/Doodles";
 import { useUI } from "./UIProvider";
@@ -28,38 +27,11 @@ export default function Footer() {
       <footer className="site-footer">
         <div className="container">
           <div className="footer-top-strip">
-            <p className="footer-top-note">Pre-Order Artisanal Bakery &middot; Quality Guaranteed</p>
-
             <a href="#home" className="footer-logo-wordmark" aria-label="Shafa's Dessert House">
               SHAFA&apos;S<span className="brand-dot" aria-hidden="true"></span>
             </a>
 
-            <div className="footer-follow">
-              <span>Follow us on-</span>
-              <a
-                href="https://wa.me/919043569743"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-icon-btn"
-                aria-label="WhatsApp"
-              >
-                <SocialIcon kind="whatsapp" size={18} />
-              </a>
-              <a
-                href="#contact"
-                className="footer-icon-btn"
-                aria-label="Instagram"
-                onClick={(e) => {
-                  e.preventDefault();
-                  showToast("Instagram: @shafasdesserthouse");
-                }}
-              >
-                <SocialIcon kind="instagram" size={18} />
-              </a>
-              <a href="tel:+919043569743" className="footer-icon-btn" aria-label="Call Shafa's">
-                <SocialIcon kind="phone" size={18} />
-              </a>
-            </div>
+            <p className="footer-top-note">Pre-Order Artisanal Bakery &middot; Quality Guaranteed</p>
           </div>
 
           <div className="footer-mosaic">
@@ -118,7 +90,20 @@ export default function Footer() {
 
           <div className="footer-credits">
             <p>&copy; 2026 Shafa&apos;s Dessert House. All Rights Reserved. Handcrafted with care and pure cocoa.</p>
-            <p>Baked Fresh to Order &middot; 100% Eggless Options</p>
+            <div className="footer-follow">
+              <span>Follow us</span>
+              <a
+                href="#contact"
+                className="footer-icon-btn"
+                aria-label="Instagram"
+                onClick={(e) => {
+                  e.preventDefault();
+                  showToast("Instagram: @shafasdesserthouse");
+                }}
+              >
+                <SocialIcon kind="instagram" size={18} />
+              </a>
+            </div>
           </div>
         </div>
       </footer>

@@ -24,8 +24,7 @@ export default function TealBand() {
             </div>
 
             <div className="dash-monogram" aria-hidden="true">
-              <span>SH</span>
-              <span>AF</span>
+              SHAFA&apos;S<span className="brand-dot" aria-hidden="true"></span>
             </div>
 
             <div className="dash-top-rating">
