@@ -7,7 +7,6 @@ export const metadata = {
   title: "Shafa's Dessert House | Artisanal Brownies & Bespoke Desserts",
   description:
     "Shafa's Dessert House — Premium handcrafted fudgy brownies, golden blondies, and celebration dream cakes. Baked fresh upon pre-order with pure butter and real cocoa.",
-  icons: { icon: "/assest/img/shafa desert.png" },
 };
 
 export default function RootLayout({ children }) {
