@@ -171,7 +171,7 @@ export default function Contact() {
 
             <div className="form-unit">
               <label htmlFor="clientItems">Treats You Would Like to Order *</label>
-              <input id="clientItems" type="text" className="form-field" placeholder="e.g. 1x Nutella Brownies, 1x Dream Cake" required value={form.items} onChange={set("items")} aria-invalid={Boolean(error) && !form.items.trim()} />
+              <input id="clientItems" type="text" className="form-field" placeholder="e.g. Nutella Brownies, Dream Cake" required value={form.items} onChange={set("items")} aria-invalid={Boolean(error) && !form.items.trim()} />
             </div>
 
             <div className="form-unit">

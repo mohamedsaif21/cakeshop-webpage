@@ -25,13 +25,13 @@ type Props = {
   payment: PaymentMethod;
   customerName: string;
   customerPhone: string;
-  note: string;
+  note?: string;
   onDiscountChange: (v: string) => void;
   onDeliveryChange: (v: string) => void;
   onPaymentChange: (v: PaymentMethod) => void;
   onCustomerNameChange: (v: string) => void;
   onCustomerPhoneChange: (v: string) => void;
-  onNoteChange: (v: string) => void;
+  onNoteChange?: (v: string) => void;
   onAddProduct: (product: PosProduct, size: PosSize) => void;
   onChangeLineQty: (key: string, delta: number) => void;
   onRemoveLine: (key: string) => void;
@@ -55,13 +55,11 @@ export default function BillingWorkspace({
   payment,
   customerName,
   customerPhone,
-  note,
   onDiscountChange,
   onDeliveryChange,
   onPaymentChange,
   onCustomerNameChange,
   onCustomerPhoneChange,
-  onNoteChange,
   onAddProduct,
   onChangeLineQty,
   onRemoveLine,
@@ -347,13 +345,6 @@ export default function BillingWorkspace({
               aria-label="Customer WhatsApp number"
             />
           </div>
-          <input
-            className={s.miniInput}
-            placeholder="Order note (e.g. 100% Eggless, gift ribbon)"
-            value={note}
-            onChange={(e) => onNoteChange(e.target.value)}
-            aria-label="Order note"
-          />
         </div>
 
         <div className={s.billSummary}>
