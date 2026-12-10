@@ -1,4 +1,5 @@
 import type { MenuItemInput, MenuItemPatch, MenuItemRecord } from "./types";
+import { upload } from "@vercel/blob/client";
 
 async function errorMessage(response: Response): Promise<string> {
   try {
@@ -47,10 +48,9 @@ export async function updateMenuItem(
 }
 
 export async function uploadMenuPhoto(file: File): Promise<string> {
-  const form = new FormData();
-  form.append("file", file);
-  const response = await fetch("/api/menu/photo", { method: "POST", body: form });
-  const data = await readJson<{ url?: string }>(response);
-  if (!data.url) throw new Error("The photo was uploaded but no URL was returned.");
-  return data.url;
+  const blob = await upload(file.name, file, {
+    access: "public",
+    handleUploadUrl: "/api/menu/photo",
+  });
+  return blob.url;
 }
