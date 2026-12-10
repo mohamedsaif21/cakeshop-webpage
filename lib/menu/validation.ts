@@ -38,11 +38,26 @@ function optionalBoolean(value: unknown, field: string): boolean | undefined {
   return value;
 }
 
-function localPhoto(value: unknown): string | undefined {
+function photoUrl(value: unknown): string | undefined {
   const photo = text(value, "Photo", 400);
   if (!photo) return undefined;
-  if (!photo.startsWith("/")) throw new MenuValidationError("Photo must be an uploaded menu image.");
-  return photo;
+  if (photo.startsWith("/") && !photo.startsWith("//")) return photo;
+
+  try {
+    const url = new URL(photo);
+    if (
+      url.protocol === "https:" &&
+      !url.username &&
+      !url.password &&
+      url.hostname.endsWith(".public.blob.vercel-storage.com")
+    ) {
+      return photo;
+    }
+  } catch {
+    throw new MenuValidationError("Photo must be a local path or a Vercel Blob image URL.");
+  }
+
+  throw new MenuValidationError("Photo must be a local path or a Vercel Blob image URL.");
 }
 
 export function slugify(value: string): string {
@@ -87,7 +102,7 @@ export function normalizeMenuInput(raw: unknown): MenuItemInput {
     about: text(value.about, "Description", 900) || `${name}, handcrafted in small batches and baked fresh on pre-order.`,
     halfLabel,
     fullLabel,
-    photo: localPhoto(value.photo),
+    photo: photoUrl(value.photo),
     active: optionalBoolean(value.active, "Visibility") ?? true,
   };
 }
@@ -109,7 +124,7 @@ export function normalizeMenuPatch(raw: unknown): MenuItemPatch {
   if ("about" in value) patch.about = text(value.about, "Description", 900);
   if ("halfLabel" in value) patch.halfLabel = text(value.halfLabel, "Half label", 80);
   if ("fullLabel" in value) patch.fullLabel = text(value.fullLabel, "Full label", 80);
-  if ("photo" in value) patch.photo = localPhoto(value.photo);
+  if ("photo" in value) patch.photo = photoUrl(value.photo);
   if ("isBlondie" in value) patch.isBlondie = optionalBoolean(value.isBlondie, "Blondie");
   if ("popular" in value) patch.popular = optionalBoolean(value.popular, "Popular");
   if ("active" in value) patch.active = optionalBoolean(value.active, "Visibility");

@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MenuCategory {
+  brownies
+  cakes
+}
+
+model MenuItem {
+  id        String       @id
+  name      String
+  cat       MenuCategory
+  isBlondie Boolean      @default(false)
+  popular   Boolean      @default(false)
+  half      Decimal      @db.Decimal(10, 2)
+  full      Decimal      @db.Decimal(10, 2)
+  badge     String?
+  shortDesc String
+  about     String
+  halfLabel String
+  fullLabel String
+  photo     String?
+  active    Boolean      @default(true)
+  sortOrder Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([active, sortOrder])
+}
