@@ -1,36 +1,95 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
-import type { MenuItemRecord } from "./types";
+import { Prisma } from "@/generated/prisma/client";
+import { getPrismaClient } from "@/lib/prisma";
+import { MenuValidationError, slugify } from "./validation";
+import type { MenuItemInput, MenuItemPatch, MenuItemRecord } from "./types";
 
-const MENU_PATH = path.join(process.cwd(), "data", "menu.json");
+function toMenuItemRecord(item: Prisma.MenuItemGetPayload<object>): MenuItemRecord {
+  return {
+    id: item.id,
+    name: item.name,
+    cat: item.cat,
+    isBlondie: item.isBlondie,
+    popular: item.popular,
+    half: Number(item.half),
+    full: Number(item.full),
+    badge: item.badge ?? undefined,
+    shortDesc: item.shortDesc,
+    about: item.about,
+    halfLabel: item.halfLabel,
+    fullLabel: item.fullLabel,
+    photo: item.photo ?? undefined,
+    active: item.active,
+    createdAt: item.createdAt.toISOString(),
+    updatedAt: item.updatedAt.toISOString(),
+  };
+}
 
-let readWriteQueue: Promise<unknown> = Promise.resolve();
+function hasPrismaCode(error: unknown, code: string): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === code
+  );
+}
 
 export async function readMenu(): Promise<MenuItemRecord[]> {
-  const raw = await fs.readFile(MENU_PATH, "utf8");
-  const parsed = JSON.parse(raw);
-  if (!Array.isArray(parsed)) throw new Error("Menu data is not a list.");
-  return parsed as MenuItemRecord[];
-}
-
-async function writeMenu(items: MenuItemRecord[]): Promise<void> {
-  await fs.mkdir(path.dirname(MENU_PATH), { recursive: true });
-  await fs.writeFile(MENU_PATH, `${JSON.stringify(items, null, 2)}\n`, "utf8");
-}
-
-export function mutateMenu<T>(
-  mutator: (items: MenuItemRecord[]) => { next: MenuItemRecord[]; result: T }
-): Promise<T> {
-  const run = readWriteQueue.then(async () => {
-    const items = await readMenu();
-    const { next, result } = mutator(items);
-    await writeMenu(next);
-    return result;
+  const items = await getPrismaClient().menuItem.findMany({
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
   });
+  return items.map(toMenuItemRecord);
+}
 
-  readWriteQueue = run.then(
-    () => undefined,
-    () => undefined
-  );
-  return run;
+export async function createMenuItem(input: MenuItemInput): Promise<MenuItemRecord> {
+  const prisma = getPrismaClient();
+  const latest = await prisma.menuItem.aggregate({ _max: { sortOrder: true } });
+  const sortOrder = (latest._max.sortOrder ?? -1) + 1;
+  const baseId = slugify(input.name) || "dish";
+
+  for (let suffix = 1; ; suffix += 1) {
+    const id = suffix === 1 ? baseId : `${baseId}-${suffix}`;
+    try {
+      const item = await prisma.menuItem.create({
+        data: {
+          id,
+          name: input.name,
+          cat: input.cat,
+          isBlondie: input.isBlondie ?? false,
+          popular: false,
+          half: input.half,
+          full: input.full,
+          badge: input.badge ?? null,
+          shortDesc: input.shortDesc ?? `${input.name}, freshly baked by Shafa's Dessert House.`,
+          about: input.about ?? `${input.name}, handcrafted in small batches and baked fresh on pre-order.`,
+          halfLabel: input.halfLabel ?? (input.cat === "cakes" ? "Half Portion" : "Half Box · 6 pcs"),
+          fullLabel: input.fullLabel ?? (input.cat === "cakes" ? "Full Portion" : "Full Box · 12 pcs"),
+          photo: input.photo ?? null,
+          active: input.active ?? true,
+          sortOrder,
+        },
+      });
+      return toMenuItemRecord(item);
+    } catch (error) {
+      if (!hasPrismaCode(error, "P2002")) throw error;
+    }
+  }
+}
+
+export async function updateMenuItem(
+  id: string,
+  patch: MenuItemPatch
+): Promise<MenuItemRecord> {
+  const data: Prisma.MenuItemUpdateInput = { ...patch };
+  if ("badge" in patch && patch.badge === undefined) data.badge = null;
+  if ("photo" in patch && patch.photo === undefined) data.photo = null;
+
+  try {
+    const item = await getPrismaClient().menuItem.update({ where: { id }, data });
+    return toMenuItemRecord(item);
+  } catch (error) {
+    if (hasPrismaCode(error, "P2025")) {
+      throw new MenuValidationError("That dish is no longer on the menu.");
+    }
+    throw error;
+  }
 }

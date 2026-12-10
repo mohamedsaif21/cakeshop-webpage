@@ -252,6 +252,23 @@
   line-height: 1.1;
 }
 
+.signOutBtn {
+  padding: 8px 12px;
+  border: 1px solid var(--pos-border);
+  border-radius: var(--pos-radius-pill);
+  background: var(--pos-cream-soft);
+  color: var(--pos-choc);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.signOutError {
+  color: var(--pos-red);
+  font-size: 0.75rem;
+}
+
 .staffMeta strong {
   font-size: 0.78rem;
   color: var(--pos-choc-deep);
