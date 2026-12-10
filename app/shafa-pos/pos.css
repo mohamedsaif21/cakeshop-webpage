@@ -58,3 +58,78 @@
   background: var(--pos-caramel);
   color: var(--pos-cream);
 }
+
+.adminGate {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+}
+
+.adminGateCard {
+  display: grid;
+  width: min(100%, 420px);
+  gap: 14px;
+  padding: clamp(24px, 6vw, 40px);
+  border: 1px solid var(--pos-border-strong);
+  border-radius: var(--pos-radius-shell);
+  background: var(--pos-surface);
+  box-shadow: var(--pos-shadow-shell);
+}
+
+.adminGateCard h1 {
+  color: var(--pos-choc-deep);
+  font-size: 2rem;
+  line-height: 1.05;
+}
+
+.adminGateEyebrow {
+  color: var(--pos-dark-caramel);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.adminGateCopy {
+  color: var(--pos-choc-muted);
+}
+
+.adminGateLabel {
+  margin-top: 8px;
+  color: var(--pos-choc-deep);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.adminGateInput {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--pos-border-strong);
+  border-radius: 12px;
+  background: var(--pos-cream-soft);
+  color: var(--pos-choc-deep);
+  font: inherit;
+}
+
+.adminGateSubmit {
+  min-height: 46px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--pos-choc-deep);
+  color: var(--pos-cream);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.adminGateSubmit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.adminGateError {
+  color: var(--pos-red);
+  font-size: 0.85rem;
+}
