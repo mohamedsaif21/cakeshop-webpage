@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { fetchMenu } from "@/lib/menu/client";
 import { SEED_MENU } from "@/lib/menu/seed";
 import type { MenuItemRecord } from "@/lib/menu/types";
+import SignOutButton from "./SignOutButton";
 import BillingWorkspace from "./BillingWorkspace";
 import s from "./PosApp.module.css";
 import PosViews from "./PosViews";
@@ -389,6 +390,7 @@ export default function PosApp() {
                   <small>Admin POS</small>
                 </div>
               </div>
+              <SignOutButton />
             </div>
           </header>
 

@@ -1,48 +1,48 @@
-import { randomUUID } from "node:crypto";
-import { promises as fs } from "node:fs";
-import path from "node:path";
+import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
 const MAX_BYTES = 5 * 1024 * 1024;
-const EXTENSIONS: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
+const ALLOWED_CONTENT_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export async function POST(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Sign in as the bakery owner to upload photos." }, { status: 401 });
+  }
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    return NextResponse.json({ error: "Photo storage is not configured." }, { status: 503 });
+  }
+
+  let body: HandleUploadBody;
   try {
-    const form = await request.formData();
-    const file = form.get("file");
-    if (!(file instanceof File)) {
-      return NextResponse.json({ error: "Choose a dish photo to upload." }, { status: 400 });
-    }
-
-    const extension = EXTENSIONS[file.type];
-    if (!extension) {
-      return NextResponse.json(
-        { error: "Use a JPG, PNG, or WEBP photo." },
-        { status: 400 }
-      );
-    }
-    if (file.size > MAX_BYTES) {
-      return NextResponse.json(
-        { error: "The photo is too large. Please use an image under 5 MB." },
-        { status: 400 }
-      );
-    }
-
-    const directory = path.join(process.cwd(), "public", "uploads", "menu");
-    await fs.mkdir(directory, { recursive: true });
-
-    const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.${extension}`;
-    const bytes = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(path.join(directory, filename), bytes);
-
-    return NextResponse.json({ url: `/uploads/menu/${filename}` });
+    body = (await request.json()) as HandleUploadBody;
   } catch {
-    return NextResponse.json({ error: "The photo could not be uploaded." }, { status: 500 });
+    return NextResponse.json({ error: "The photo upload request is invalid." }, { status: 400 });
+  }
+
+  try {
+    const result = await handleUpload({
+      body,
+      request,
+      onBeforeGenerateToken: async () => {
+        if (!(await isAdminAuthenticated())) {
+          throw new Error("Sign in as the bakery owner to upload photos.");
+        }
+        return {
+          allowedContentTypes: ALLOWED_CONTENT_TYPES,
+          maximumSizeInBytes: MAX_BYTES,
+          addRandomSuffix: true,
+        };
+      },
+    });
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error("Menu photo upload failed.", error);
+    return NextResponse.json(
+      { error: "The photo could not be uploaded. Check the file and storage configuration." },
+      { status: 500 }
+    );
   }
 }

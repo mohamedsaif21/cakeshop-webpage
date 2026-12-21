@@ -10,7 +10,6 @@ import { commitInvoiceNumber, inr, isValidPhone, peekInvoiceNumber, todayISO } f
 import PdfPreview from "./PdfPreview";
 
 const CATALOG = raw as CatalogItem[];
-const STEPS = ["Customer", "Items", "Send"];
 const PAYMENTS = ["UPI", "Cash", "Card", "Unpaid"];
 const num = (v: string) => (Number.isFinite(parseFloat(v)) ? Math.max(0, parseFloat(v)) : 0);
 
@@ -136,14 +135,6 @@ export default function InvoiceApp() {
         </div>
       </header>
 
-      <ol className="sdh-steps">
-        {STEPS.map((s, i) => (
-          <li key={s} className={i === step ? "on" : i < step ? "past" : ""}>
-            <i>{i < step ? "✓" : i + 1}</i>{s}
-          </li>
-        ))}
-      </ol>
-
       <main className="sdh-main">
         {step === 0 && (
           <section className="sdh-card">
@@ -227,10 +218,10 @@ export default function InvoiceApp() {
 
         {step === 2 && (
           <>
-            <details className="sdh-card">
+            <details className="sdh-card" open>
               <summary>Discount, delivery, payment &amp; notes</summary>
               <div className="sdh-row2">
-                <label>Discount ₹<input type="number" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0" /></label>
+                <label>Discount amount (₹)<input type="number" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0" /></label>
                 <label>Delivery ₹<input type="number" inputMode="decimal" value={delivery} onChange={(e) => setDelivery(e.target.value)} placeholder="0" /></label>
               </div>
               <div className="sdh-chips tight">
